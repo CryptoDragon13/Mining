@@ -1,12 +1,15 @@
 import { createContext, useContext } from 'react';
 
 const ar = {
-  home: 'الرئيسية', friends: 'الأصدقاء', more: 'المزيد', profile: 'البروفايل',
+  home: 'التعدين', friends: 'الأصدقاء', more: 'المزيد', profile: 'البروفايل',
   level: 'المستوى', perDay: 'في اليوم', perHour: 'في الساعة', walletBalance: 'الرصيد في المحفظة',
-  mined: 'المُعدَّن', claimable: 'قابل للسحب', claim: 'اجمع وابدأ جلسة جديدة', start: 'ابدأ التعدين',
-  sessionFull: 'الجلسة امتلأت، اجمعها علشان التعدين يكمّل', sessionEnds: 'تنتهي الجلسة', nextLevel: 'المستوى التالي عند',
+  mined: 'المُعدَّن', claimable: 'قابل للسحب', claim: 'اجمع الإنتاج', start: 'شغّل الجهاز',
+  sessionFull: 'الجلسة امتلأت، اجمع الإنتاج علشان الجهاز يكمّل', sessionEnds: 'تنتهي الجلسة', nextLevel: 'المستوى التالي عند',
   levels: 'جدول المستويات', freeLevel: 'المستوى الأول مجاني، وكل مستوى بعده محتاج رصيد أكبر في محفظتك', close: 'إغلاق',
-  notMining: 'التعدين واقف', timeLeft: 'فاضل {h} س {m} د على امتلاء الجلسة', levelN: 'المستوى {n}',
+  rigRunning: 'الجهاز شغال', rigFull: 'الجهاز وقف، اجمع الإنتاج', rigOff: 'الجهاز مطفي', rigLevel: 'جهاز المستوى {n}',
+  power: 'قوة التعدين', perHourShort: '/س', dailyOutput: 'الإنتاج اليومي', upgradeTo: 'رقّي جهازك للمستوى {n}',
+  upgradeHow: 'ضيف {need} {coin} لمحفظتك', balances: 'الأرصدة', opsLog: 'سجل التشغيل',
+  notMining: 'دوس على تشغيل الجهاز علشان يبدأ يعدّن', timeLeft: 'الجلسة بتمتلي بعد {h} س {m} د', levelN: 'المستوى {n}',
   minesPerDay: 'بتعدّن {n} {coin} في اليوم', nextAt: 'التالي عند {n}', wheelTeaser: 'الاحتمالات معروضة قبل ما تلف',
   needInWallet: 'الرصيد المطلوب', perDayCoin: '{coin} في اليوم', perHourN: '{n} في الساعة',
   dailyConversion: 'كل يوم يتحوّل {rate} من المُعدَّن لرصيد قابل للسحب لو محتفظ بـ {min} في محفظتك',
@@ -34,12 +37,15 @@ const ar = {
 type Dict = typeof ar;
 
 const en: Dict = {
-  home: 'Home', friends: 'Friends', more: 'More', profile: 'Profile',
+  home: 'Mining', friends: 'Friends', more: 'More', profile: 'Profile',
   level: 'Level', perDay: 'per day', perHour: 'per hour', walletBalance: 'Wallet balance',
-  mined: 'Mined', claimable: 'Withdrawable', claim: 'Claim & restart', start: 'Start mining',
+  mined: 'Mined', claimable: 'Withdrawable', claim: 'Collect output', start: 'Turn on rig',
   sessionFull: 'Session full. Claim to start again', sessionEnds: 'Session ends', nextLevel: 'Next level at',
   levels: 'Level table', freeLevel: 'Level 1 is free. Each level after it needs a bigger wallet balance', close: 'Close',
-  notMining: 'Mining is stopped', timeLeft: '{h}h {m}m until the session is full', levelN: 'Level {n}',
+  rigRunning: 'Rig running', rigFull: 'Rig stopped, collect the output', rigOff: 'Rig off', rigLevel: 'Level {n} rig',
+  power: 'Mining power', perHourShort: '/h', dailyOutput: 'Daily output', upgradeTo: 'Upgrade your rig to level {n}',
+  upgradeHow: 'Add {need} {coin} to your wallet', balances: 'Balances', opsLog: 'Operations log',
+  notMining: 'Turn the rig on to start mining', timeLeft: '{h}h {m}m until the session is full', levelN: 'Level {n}',
   minesPerDay: 'Mines {n} {coin} a day', nextAt: 'Next at {n}', wheelTeaser: 'Odds are shown before you spin',
   needInWallet: 'Balance needed', perDayCoin: '{coin} a day', perHourN: '{n} an hour',
   dailyConversion: 'Each day {rate} of your mined coins become withdrawable if you hold {min} in your wallet',

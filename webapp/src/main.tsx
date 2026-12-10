@@ -7,8 +7,8 @@ import './styles.css';
 const tg = (window as any).Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
-tg?.setHeaderColor?.('#1d2128');
-tg?.setBackgroundColor?.('#1d2128');
+tg?.setHeaderColor?.('#1b1d21');
+tg?.setBackgroundColor?.('#1b1d21');
 
 createRoot(document.getElementById('root')!).render(
   <TonConnectUIProvider
@@ -19,9 +19,9 @@ createRoot(document.getElementById('root')!).render(
       borderRadius: 's',
       colorsSet: {
         [THEME.DARK]: {
-          connectButton: { background: '#62dcea', foreground: '#102227' },
-          accent: '#62dcea',
-          background: { primary: '#1d2128', secondary: '#262b33', segment: '#262b33', tint: '#38404b', qr: '#e6eaee' },
+          connectButton: { background: '#f3a630', foreground: '#241703' },
+          accent: '#f3a630',
+          background: { primary: '#1b1d21', secondary: '#24272d', segment: '#24272d', tint: '#363a42', qr: '#dde1e5' },
         },
       },
     }}

@@ -79,7 +79,7 @@ export const haptic = (k: 'success' | 'error' | 'warning') => telegram?.HapticFe
 export const toast = (msg: string) => (telegram?.showAlert ? telegram.showAlert(msg) : alert(msg));
 
 export const Icon = {
-  home: <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>,
+  home: <svg viewBox="0 0 24 24"><g transform="rotate(-40 12 12)"><path d="M3.5 9C7 5.2 17 5.2 20.5 9" /><path d="M12 6.6V21.5" /></g></svg>,
   friends: <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5" /><circle cx="17" cy="9" r="2.5" /><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9" /></svg>,
   more: <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></svg>,
   profile: <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5" /></svg>,

@@ -32,6 +32,7 @@ export async function miningStatus(ctx: Ctx, userId: number) {
     level: liveLevel,
     nextLevelAt: liveLevel < ctx.cfg.LEVEL_MAX ? levelMinBalance(ctx.cfg, liveLevel + 1) : null,
     daily: levelDaily(ctx.cfg, liveLevel),
+    nextDaily: liveLevel < ctx.cfg.LEVEL_MAX ? levelDaily(ctx.cfg, liveLevel + 1) : null,
     session: start
       ? {
           start,

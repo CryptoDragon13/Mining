@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, fmt } from '../api';
 import { useT } from '../i18n';
 import { Modal, haptic, toast, useApi, usePay } from '../shared';
-import Crystal, { LevelBadge } from '../Crystal';
+import Rig, { LevelBadge } from '../Rig';
 
 function useNow(ms = 1000) {
   const [now, setNow] = useState(Date.now());
@@ -17,6 +17,7 @@ export default function Home({ me, refresh }: { me: any; refresh: () => void }) 
   const { t } = useT();
   const m = me.mining;
   const now = useNow();
+  const log = useApi<any[]>('/history');
   const [busy, setBusy] = useState(false);
   const [showLevels, setShowLevels] = useState(false);
   const [showWheel, setShowWheel] = useState(false);
@@ -25,11 +26,12 @@ export default function Home({ me, refresh }: { me: any; refresh: () => void }) 
   const start = s ? new Date(s.start).getTime() : 0;
   const end = s ? new Date(s.end).getTime() : 0;
   const live = s ? Math.max(((Math.min(now, end) - start) / 86_400_000) * s.daily, 0) : 0;
-  const progress = s ? Math.min((now - start) / (end - start), 1) : 0;
-  const full = s && now >= end;
+  const state = !s ? 'off' : now >= end ? 'full' : 'running';
+  const hoursDone = s ? Math.floor((Math.min(now, end) - start) / 3_600_000) : 0;
   const left = s ? Math.max(end - now, 0) : 0;
   const hh = Math.floor(left / 3_600_000);
   const mm = Math.floor((left % 3_600_000) / 60_000);
+  const nextDaily = m.nextLevelAt != null ? m.nextDaily : null;
 
   const claim = async () => {
     setBusy(true);
@@ -37,6 +39,7 @@ export default function Home({ me, refresh }: { me: any; refresh: () => void }) 
       await api('/mining/claim', {});
       haptic('success');
       refresh();
+      log.reload();
     } catch (e: any) {
       toast(e.message);
     } finally {
@@ -46,49 +49,77 @@ export default function Home({ me, refresh }: { me: any; refresh: () => void }) 
 
   return (
     <>
-      <div className="balances">
-        <div>
-          <span>{t('claimable')}</span>
-          <b>{fmt(m.claimable)}</b>
-        </div>
-        <div>
-          <span>{t('walletBalance')}</span>
-          <b>{fmt(m.walletBalance)}</b>
-        </div>
+      <div className="console-head">
+        <span className={`status status-${state}`}>
+          <i />
+          {t(state === 'running' ? 'rigRunning' : state === 'full' ? 'rigFull' : 'rigOff')}
+        </span>
+        <button className="level-link" onClick={() => setShowLevels(true)}>
+          <LevelBadge level={m.level} size={26} />
+          {t('rigLevel', { n: m.level })}
+        </button>
       </div>
 
-      <section className="mine">
-        <Crystal progress={progress} level={m.level} />
-        <div className="session-amount">+{fmt(live, 2)}</div>
-        <div className="session-state">
-          {!s ? t('notMining') : full ? t('sessionFull') : t('timeLeft', { h: hh, m: mm })}
+      <section className="bay">
+        <Rig state={state} hoursDone={hoursDone} level={m.level} />
+        <div className="yield">+{fmt(live, 2)}</div>
+        <div className="yield-note">
+          {state === 'running' ? t('timeLeft', { h: hh, m: mm }) : state === 'full' ? t('sessionFull') : t('notMining')}
         </div>
         <button className="primary big" disabled={busy} onClick={claim}>
           {s ? t('claim') : t('start')}
         </button>
       </section>
 
-      <button className="level-row" onClick={() => setShowLevels(true)}>
-        <LevelBadge level={m.level} size={44} />
-        <span className="level-text">
-          <b>{t('levelN', { n: m.level })}</b>
-          <span>{t('minesPerDay', { n: fmt(m.daily), coin: me.coin })}</span>
-        </span>
-        {m.nextLevelAt != null && (
-          <span className="level-next">
-            {t('nextAt', { n: fmt(m.nextLevelAt) })}
-            <span className="meter"><i style={{ width: `${Math.min(m.walletBalance / m.nextLevelAt, 1) * 100}%` }} /></span>
+      <dl className="readout">
+        <div>
+          <dt>{t('power')}</dt>
+          <dd>{fmt(m.daily / 24, 1)}<small>{t('perHourShort')}</small></dd>
+        </div>
+        <div>
+          <dt>{t('dailyOutput')}</dt>
+          <dd>{fmt(m.daily)}</dd>
+        </div>
+        <div>
+          <dt>{t('mined')}</dt>
+          <dd>{fmt(m.mined + live, 0)}</dd>
+        </div>
+      </dl>
+
+      {m.nextLevelAt != null && (
+        <button className="upgrade" onClick={() => setShowLevels(true)}>
+          <span className="upgrade-text">
+            <b>{t('upgradeTo', { n: m.level + 1 })}</b>
+            <span>{t('upgradeHow', { need: fmt(Math.max(m.nextLevelAt - m.walletBalance, 0)), coin: me.coin })}</span>
           </span>
-        )}
-      </button>
+          {nextDaily != null && <span className="upgrade-gain">+{fmt(nextDaily - m.daily)}</span>}
+          <span className="meter"><i style={{ width: `${Math.min(m.walletBalance / m.nextLevelAt, 1) * 100}%` }} /></span>
+        </button>
+      )}
 
       <section className="band">
-        <div className="mined-total">
-          <span>{t('mined')}</span>
-          <b>{fmt(m.mined + live, 2)} <small>{me.coin}</small></b>
+        <h3>{t('balances')}</h3>
+        <div className="balances">
+          <div><span>{t('claimable')}</span><b>{fmt(m.claimable)}</b></div>
+          <div><span>{t('walletBalance')}</span><b>{fmt(m.walletBalance)}</b></div>
         </div>
         <p className="hint">{t('dailyConversion', { rate: '1%', min: fmt(me.tiers.tier1) })}</p>
       </section>
+
+      {log.data && log.data.length > 0 && (
+        <section className="band">
+          <h3>{t('opsLog')}</h3>
+          <ul className="log">
+            {log.data.slice(0, 5).map((h, i) => (
+              <li key={i}>
+                <time>{new Date(h.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time>
+                <span>{t(`k_${h.kind}` as any)}</span>
+                <b className={h.amount < 0 ? 'neg' : 'pos'}>{h.amount > 0 ? '+' : ''}{fmt(h.amount)}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <button className="wheel-row" onClick={() => setShowWheel(true)}>
         <span className="wheel-mini" />
@@ -136,8 +167,8 @@ function Levels({ me, onClose }: { me: any; onClose: () => void }) {
   );
 }
 
-const WHEEL_COLORS = ['#62dcea', '#2f3640', '#c98a52', '#3c4550', '#9cf0f8', '#262b33'];
-const WHEEL_TEXT = ['#13252a', '#e6eaee', '#2a1a0c', '#e6eaee', '#13252a', '#e6eaee'];
+const WHEEL_COLORS = ['#f3a630', '#2c3036', '#dde1e5', '#3a3f47', '#c47f16', '#24272d'];
+const WHEEL_TEXT = ['#241703', '#dde1e5', '#1b1d21', '#dde1e5', '#1b1d21', '#dde1e5'];
 
 function Wheel({ onClose }: { onClose: () => void }) {
   const { t } = useT();
