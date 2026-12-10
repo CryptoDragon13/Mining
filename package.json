@@ -1,0 +1,9 @@
+{
+  "name": "ton-bot",
+  "private": true,
+  "workspaces": ["server", "webapp"],
+  "scripts": {
+    "test": "npm test -w server",
+    "build": "npm run build -w server && npm run build -w webapp"
+  }
+}
