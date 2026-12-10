@@ -12,8 +12,8 @@ export default function More({ me, refresh }: { me: any; refresh: () => void }) 
     <>
       <h1>{t('more')}</h1>
       <div className="tiles">
-        <button className="tile" onClick={() => setView('tasks')}>{Icon.tasks}<span>{t('tasks')}</span></button>
-        <button className="tile" onClick={() => setView('nft')}>{Icon.nft}<span>{t('nft')}</span></button>
+        <button className="tile" onClick={() => setView('tasks')}>{Icon.tasks}<span>{t('tasks')}<small className="tile-sub">{t('tasksSub')}</small></span></button>
+        <button className="tile" onClick={() => setView('nft')}>{Icon.nft}<span>{t('nft')}<small className="tile-sub">{t('nftSub')}</small></span></button>
       </div>
     </>
   );

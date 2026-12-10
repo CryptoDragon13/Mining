@@ -55,7 +55,9 @@ export default function Friends({ me }: { me: any }) {
         <h3>{t('ranking')}</h3>
         {lb.data?.me && (
           <div className="my-rank">
-            {t('yourPlace')}: <b>#{lb.data.me.place}</b> · {t('score')} {fmt(lb.data.me.score)}
+            <span>{t('yourPlace')}</span>
+            <b>{lb.data.me.place}</b>
+            <span>{t('score')} {fmt(lb.data.me.score)}</span>
           </div>
         )}
         <ol className="leaderboard">
