@@ -140,8 +140,6 @@ table.levels { width: 100%; border-collapse: collapse; font-variant-numeric: tab
 .wallet-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .addr { display: block; margin-top: 10px; direction: ltr; }
 .big-number { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.swap-dir { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-weight: 700; }
-.swap-dir button { font-size: 20px; }
 
 /* Tab bar */
 .tabbar { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(4, 1fr);

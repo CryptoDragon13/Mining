@@ -104,8 +104,6 @@ export default function Profile({ me, refresh }: { me: any; refresh: () => void 
         )}
       </Card>
 
-      <Swap me={me} />
-
       <Card>
         <h3>{t('history')}</h3>
         <ul className="history">
@@ -130,56 +128,5 @@ export default function Profile({ me, refresh }: { me: any; refresh: () => void 
         </div>
       </Card>
     </>
-  );
-}
-
-function Swap({ me }: { me: any }) {
-  const { t } = useT();
-  const [ui] = useTonConnectUI();
-  const [dir, setDir] = useState<'ton_to_coin' | 'coin_to_ton'>('ton_to_coin');
-  const [amount, setAmount] = useState('');
-  const [quote, setQuote] = useState<any>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    setQuote(null);
-    const n = Number(amount);
-    if (!(n > 0)) return;
-    const id = setTimeout(() => api('/swap/quote', { direction: dir, amount: n }).then(setQuote, () => setQuote(null)), 500);
-    return () => clearTimeout(id);
-  }, [amount, dir]);
-
-  const [from, to] = dir === 'ton_to_coin' ? ['TON', me.coin] : [me.coin, 'TON'];
-  const go = async () => {
-    setBusy(true);
-    try {
-      const tx = await api('/swap/build', { direction: dir, amount: Number(amount) });
-      await ui.sendTransaction(tx);
-      haptic('success');
-      setAmount('');
-    } catch (e: any) {
-      toast(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Card>
-      <h3>{t('swap')}</h3>
-      <div className="swap-dir">
-        <span>{from}</span>
-        <button className="ghost" onClick={() => setDir(dir === 'ton_to_coin' ? 'coin_to_ton' : 'ton_to_coin')}>⇄</button>
-        <span>{to}</span>
-      </div>
-      <input inputMode="decimal" placeholder={`${t('amount')} (${from})`} value={amount} onChange={(e) => setAmount(e.target.value)} />
-      {quote && (
-        <p className="hint">
-          {t('receive')}: <b>{fmt(quote.receive, 4)} {to}</b>
-        </p>
-      )}
-      <p className="hint">{t('swapFee', { fee: quote?.botFeeTon ?? 0.5 })}</p>
-      <button className="primary big" disabled={busy || !quote || !me.wallet} onClick={go}>{t('confirm')}</button>
-    </Card>
   );
 }

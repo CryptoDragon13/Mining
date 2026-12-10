@@ -16,7 +16,6 @@ import { myWithdrawals, queuePosition, refundWithdrawal, requestWithdrawal } fro
 import { buySpin, mySpins, spinResult, wheelOdds } from './modules/wheel.js';
 import { contestInfo, joinContest } from './modules/contest.js';
 import { buyNft, nftInfo } from './modules/nft.js';
-import { buildSwap, swapQuote } from './modules/swap.js';
 import { intentStatus } from './modules/payments.js';
 import { cloneBalances, rateLimiter, setBanned, suspiciousReferrers } from './modules/antiSybil.js';
 import { lastDistributions, runDaily } from './modules/daily.js';
@@ -140,17 +139,6 @@ export function buildApi(ctx: Ctx) {
   app.post('/api/contest/join', async (req) => joinContest(ctx, req.userId));
   app.get('/api/nft', async (req) => nftInfo(ctx, req.userId));
   app.post('/api/nft/buy', async (req) => buyNft(ctx, req.userId));
-
-  // Swap
-  const swapBody = z.object({ direction: z.enum(['ton_to_coin', 'coin_to_ton']), amount: z.number().positive() });
-  app.post('/api/swap/quote', async (req) => {
-    const b = swapBody.parse(req.body);
-    return swapQuote(ctx, b.direction, b.amount);
-  });
-  app.post('/api/swap/build', async (req) => {
-    const b = swapBody.parse(req.body);
-    return buildSwap(ctx, req.userId, b.direction, b.amount);
-  });
 
   // Admin
   app.get('/api/admin/suspicious', async () => ({

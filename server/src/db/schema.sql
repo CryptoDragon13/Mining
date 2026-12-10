@@ -82,7 +82,7 @@ CREATE INDEX IF NOT EXISTS withdrawals_queue ON withdrawals(status, priority DES
 CREATE TABLE IF NOT EXISTS payment_intents (
   memo         TEXT PRIMARY KEY,
   user_id      BIGINT NOT NULL REFERENCES users(id),
-  purpose      TEXT NOT NULL,                    -- nft, wheel, contest, swap_fee
+  purpose      TEXT NOT NULL,                    -- nft, wheel, contest
   amount_nano  BIGINT NOT NULL,
   status       TEXT NOT NULL DEFAULT 'pending',  -- pending, paid, fulfilled, expired
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -154,14 +154,6 @@ CREATE TABLE IF NOT EXISTS distributions (
   scale      DOUBLE PRECISION NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS swaps (
-  id          BIGSERIAL PRIMARY KEY,
-  user_id     BIGINT NOT NULL REFERENCES users(id),
-  direction   TEXT NOT NULL,                     -- ton_to_coin, coin_to_ton
-  offer_nano  NUMERIC(38,0) NOT NULL,
-  fee_memo    TEXT NOT NULL,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
 
 -- Every wallet ever linked, so one wallet can never move between accounts
 CREATE TABLE IF NOT EXISTS wallet_links (

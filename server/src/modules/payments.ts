@@ -5,7 +5,7 @@ import { UserError } from '../context.js';
 import type { Db } from '../db/db.js';
 import { one } from '../db/db.js';
 
-export type Purpose = 'nft' | 'wheel' | 'contest' | 'swap_fee';
+export type Purpose = 'nft' | 'wheel' | 'contest';
 
 /** Called once a payment is confirmed on-chain, inside the same DB transaction */
 export type Fulfiller = (ctx: Ctx, db: Db, intent: any) => Promise<void>;

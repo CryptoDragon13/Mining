@@ -71,7 +71,6 @@ const schema = z.object({
   NFT_PRICE_TON: num(3),
   WHEEL_PRICE_TON: num(0.5),
   CONTEST_ENTRY_TON: num(0.05),
-  SWAP_FEE_TON: num(0.5),
   PAYMENT_INTENT_TTL_SEC: num(1800),
 
   // Wheel prizes "coins:weight", weights are shown to users as percentages
