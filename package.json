@@ -1,9 +1,12 @@
 {
   "name": "ton-bot",
   "private": true,
-  "workspaces": ["server", "webapp"],
+  "workspaces": [
+    "server",
+    "webapp"
+  ],
   "scripts": {
     "test": "npm test -w server",
-    "build": "npm run build -w server && npm run build -w webapp"
+    "build": "npm run build -w server && npm run build -w webapp && node scripts/collect-static.mjs"
   }
 }
