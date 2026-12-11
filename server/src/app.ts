@@ -1,5 +1,5 @@
 import type { Config } from './config.js';
-import { pgDb, schemaSql } from './db/db.js';
+import { pgDb, memoryDb, schemaSql, type Db } from './db/db.js';
 import { buildBot, isChannelMember } from './bot.js';
 import { TonApiReader, TonTreasury } from './modules/chain.js';
 import type { Ctx } from './context.js';
@@ -9,10 +9,12 @@ import './modules/nft.js';
 
 /** Everything the API, the bot and the jobs share. Applies the schema once. */
 export async function createApp(cfg: Config) {
-  if (!cfg.DATABASE_URL) throw new Error('DATABASE_URL is not set');
   if (!cfg.BOT_TOKEN) throw new Error('BOT_TOKEN is not set');
-  const db = pgDb(cfg.DATABASE_URL);
-  await db.query(schemaSql());
+  // Without DATABASE_URL run on a temporary in-memory database (data does not survive a restart)
+  const temporaryDb = !cfg.DATABASE_URL;
+  if (temporaryDb) console.warn('DATABASE_URL is not set: using a temporary in-memory database');
+  const db: Db = temporaryDb ? await memoryDb() : pgDb(cfg.DATABASE_URL);
+  if (!temporaryDb) await db.query(schemaSql());
   const bot = buildBot(cfg);
   const ctx: Ctx = {
     db,
@@ -22,5 +24,5 @@ export async function createApp(cfg: Config) {
     telegram: { isChannelMember: (id) => isChannelMember(bot, cfg.CHANNEL_USERNAME, id) },
     now: () => new Date(),
   };
-  return { ctx, bot, db };
+  return { ctx, bot, db, temporaryDb };
 }

@@ -76,7 +76,7 @@ async function health(req: IncomingMessage, res: ServerResponse) {
   try {
     ready ??= init(hostOf(req));
     const r = await ready;
-    out.database = 'ok';
+    out.database = r.app.temporaryDb ? 'temporary (in memory, wiped on restart: set DATABASE_URL to keep data)' : 'ok';
     // Retry the webhook on every health check until it is set
     const err = await ensureWebhook(r.app, hostOf(req));
     r.webhookError = err;
