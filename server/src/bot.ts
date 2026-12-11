@@ -15,9 +15,17 @@ export function buildBot(cfg: Config) {
     const t = TEXT[lang];
     // /start ref_123 -> carry the referral into the Mini App
     const ref = /^ref_\d+$/.test(c.match ?? '') ? c.match : '';
-    const url = ref ? `${cfg.WEBAPP_URL}?tgWebAppStartParam=${ref}` : cfg.WEBAPP_URL;
+    const base = cfg.WEBAPP_URL.replace(/\/+$/, '');
+    if (!base.startsWith('https://')) {
+      // Telegram only opens Mini Apps over https; answer anyway so the bot never looks dead
+      console.error(`WEBAPP_URL must start with https:// (got "${cfg.WEBAPP_URL}")`);
+      return void (await c.reply(t.hi));
+    }
+    const url = ref ? `${base}?tgWebAppStartParam=${ref}` : base;
     await c.reply(t.hi, { reply_markup: new InlineKeyboard().webApp(t.open, url) });
   });
+  // An error in one update must not make Telegram retry it forever
+  bot.catch((e) => console.error('bot error', e.error));
   return bot;
 }
 
