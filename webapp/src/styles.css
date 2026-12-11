@@ -248,3 +248,21 @@ table.levels { width: 100%; border-collapse: collapse; font-variant-numeric: tab
 }
 .tile > span { display: flex; flex-direction: column; }
 .tile-sub { font-size: 13px; margin-top: 2px; }
+
+/* More menu: bottom sheet with a tile grid */
+.sheet-bg { position: fixed; inset: 0; z-index: 20; background: rgba(8, 9, 12, .62); opacity: 0; pointer-events: none; transition: opacity .22s ease; display: flex; align-items: flex-end; }
+.sheet-bg.open { opacity: 1; pointer-events: auto; }
+.sheet { width: 100%; max-width: 520px; margin: 0 auto; background: var(--rock); border: 1px solid var(--seam); border-bottom: 0; border-radius: 26px 26px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.sheet-bg.open .sheet { transform: none; }
+.sheet-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--seam); margin: 0 auto 16px; }
+.sheet-head { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--seam); }
+.sheet-head h2 { flex: 1; margin: 0; font-size: 22px; }
+.sheet-badge { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: color-mix(in srgb, var(--crystal) 14%, transparent); border: 1px solid color-mix(in srgb, var(--crystal) 40%, transparent); }
+.sheet-badge svg { width: 22px; height: 22px; fill: none; stroke: var(--crystal); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sheet-x { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--stratum); color: var(--dust); font-size: 16px; padding: 0; }
+.sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.sheet-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 120px; border-radius: 18px; border: 1px solid var(--seam); background: var(--stratum); font-size: 16px; padding: 16px 8px; transition: transform .12s ease, border-color .2s; }
+.sheet-tile:active { transform: scale(.97); border-color: var(--crystal); }
+.sheet-tile svg { width: 36px; height: 36px; fill: none; stroke: var(--crystal); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sheet-new { position: absolute; top: 10px; inset-inline-end: 10px; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--run); padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--run) 50%, transparent); background: color-mix(in srgb, var(--run) 12%, transparent); }
+@media (prefers-reduced-motion: reduce) { .sheet-bg, .sheet { transition: none; } }

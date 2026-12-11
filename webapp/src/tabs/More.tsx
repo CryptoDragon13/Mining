@@ -3,20 +3,36 @@ import { api, fmt, telegram } from '../api';
 import { useT } from '../i18n';
 import { Card, Icon, Loading, haptic, toast, useApi, usePay } from '../shared';
 
-export default function More({ me, refresh }: { me: any; refresh: () => void }) {
+/** The More menu: a bottom sheet with one tile per page, not a page of its own */
+export function MoreSheet({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (v: 'tasks' | 'nft') => void }) {
   const { t } = useT();
-  const [view, setView] = useState<'menu' | 'tasks' | 'nft'>('menu');
-  if (view === 'tasks') return <Tasks back={() => setView('menu')} refresh={refresh} />;
-  if (view === 'nft') return <Nft back={() => setView('menu')} />;
   return (
-    <>
-      <h1>{t('more')}</h1>
-      <div className="tiles">
-        <button className="tile" onClick={() => setView('tasks')}>{Icon.tasks}<span>{t('tasks')}<small className="tile-sub">{t('tasksSub')}</small></span></button>
-        <button className="tile" onClick={() => setView('nft')}>{Icon.nft}<span>{t('nft')}<small className="tile-sub">{t('nftSub')}</small></span></button>
+    <div className={`sheet-bg${open ? ' open' : ''}`} onClick={onClose} aria-hidden={!open}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={t('more')} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-grip" />
+        <header className="sheet-head">
+          <span className="sheet-badge">{Icon.more}</span>
+          <h2>{t('more')}</h2>
+          <button className="sheet-x" onClick={onClose} aria-label={t('close')}>✕</button>
+        </header>
+        <div className="sheet-grid">
+          <button className="sheet-tile" onClick={() => onPick('tasks')}>
+            {Icon.tasks}
+            <b>{t('tasks')}</b>
+          </button>
+          <button className="sheet-tile" onClick={() => onPick('nft')}>
+            <i className="sheet-new">{t('new')}</i>
+            {Icon.nft}
+            <b>{t('nft')}</b>
+          </button>
+        </div>
       </div>
-    </>
+    </div>
   );
+}
+
+export function MorePage({ view, back, refresh }: { view: 'tasks' | 'nft'; back: () => void; refresh: () => void }) {
+  return view === 'tasks' ? <Tasks back={back} refresh={refresh} /> : <Nft back={back} />;
 }
 
 function Back({ onClick, title }: { onClick: () => void; title: string }) {

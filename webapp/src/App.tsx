@@ -4,19 +4,21 @@ import { I18n, translator, type Lang } from './i18n';
 import { ErrorBox, Icon, Loading } from './shared';
 import Home from './tabs/Home';
 import Friends from './tabs/Friends';
-import More from './tabs/More';
+import { MoreSheet, MorePage } from './tabs/More';
 import Profile from './tabs/Profile';
 
 export type Me = Awaited<ReturnType<typeof loadMe>>;
 const loadMe = () => api<any>('/me');
 
 const TABS = ['home', 'friends', 'more', 'profile'] as const;
-type Tab = (typeof TABS)[number];
+// 'more' is not a page: it opens a sheet that leads to these pages
+type Page = 'home' | 'friends' | 'profile' | 'tasks' | 'nft';
 
 export default function App() {
   const [me, setMe] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>('home');
+  const [tab, setTab] = useState<Page>('home');
+  const [sheet, setSheet] = useState(false);
   const [lang, setLangState] = useState<Lang>('ar');
 
   const refresh = () =>
@@ -57,17 +59,21 @@ export default function App() {
       <main className="screen">
         {tab === 'home' && <Home me={me} refresh={refresh} />}
         {tab === 'friends' && <Friends me={me} />}
-        {tab === 'more' && <More me={me} refresh={refresh} />}
+        {(tab === 'tasks' || tab === 'nft') && <MorePage view={tab} back={() => setSheet(true)} refresh={refresh} />}
         {tab === 'profile' && <Profile me={me} refresh={refresh} />}
       </main>
       <nav className="tabbar">
-        {TABS.map((k) => (
-          <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
+        {TABS.map((k) => {
+          const active = k === 'more' ? sheet || tab === 'tasks' || tab === 'nft' : !sheet && tab === k;
+          return (
+          <button key={k} className={active ? 'active' : ''} onClick={() => (k === 'more' ? setSheet(true) : (setSheet(false), setTab(k)))}>
             {Icon[k]}
             <span>{i18n.t(k)}</span>
           </button>
-        ))}
+          );
+        })}
       </nav>
+      <MoreSheet open={sheet} onClose={() => setSheet(false)} onPick={(v) => (setTab(v), setSheet(false))} />
     </I18n.Provider>
   );
 }
