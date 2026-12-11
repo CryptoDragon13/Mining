@@ -14,6 +14,8 @@ const schema = z.object({
   CHANNEL_USERNAME: z.string().default('@my_channel'),
   INIT_DATA_MAX_AGE_SEC: num(86400),
   ADMIN_IDS: z.string().default(''), // comma-separated Telegram ids
+  TELEGRAM_WEBHOOK_SECRET: z.string().default(''), // any long random string; Telegram sends it back with each update
+  CRON_SECRET: z.string().default(''), // Vercel sends it as "Authorization: Bearer ..." to cron routes
   ALLOW_DEV_AUTH: z.string().default('false'), // "Authorization: dev <id>" for local UI work; never in production
 
   // TON network

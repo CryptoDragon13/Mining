@@ -12,7 +12,7 @@ tg?.setBackgroundColor?.('#1b1d21');
 
 createRoot(document.getElementById('root')!).render(
   <TonConnectUIProvider
-    manifestUrl={`${location.origin}/tonconnect-manifest.json`}
+    manifestUrl={`${location.origin}/api/manifest`}
     actionsConfiguration={{ twaReturnUrl: import.meta.env.VITE_TWA_RETURN_URL }}
     uiPreferences={{
       theme: THEME.DARK,

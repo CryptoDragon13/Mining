@@ -16,7 +16,10 @@ import { myWithdrawals, queuePosition, refundWithdrawal, requestWithdrawal } fro
 import { buySpin, mySpins, spinResult, wheelOdds } from './modules/wheel.js';
 import { contestInfo, joinContest } from './modules/contest.js';
 import { buyNft, nftInfo } from './modules/nft.js';
-import { intentStatus } from './modules/payments.js';
+import { intentStatus, scanPayments } from './modules/payments.js';
+import { processWithdrawals } from './modules/withdrawals.js';
+import { processMints } from './modules/nft.js';
+import { rollContests } from './modules/contest.js';
 import { cloneBalances, rateLimiter, setBanned, suspiciousReferrers } from './modules/antiSybil.js';
 import { lastDistributions, runDaily } from './modules/daily.js';
 
@@ -30,6 +33,16 @@ export function buildApi(ctx: Ctx) {
   const app = Fastify({ logger: ctx.cfg.NODE_ENV !== 'test' });
   app.register(cors, { origin: true });
   const limit = rateLimiter(120);
+  let lastScan = 0;
+  let scanning: Promise<unknown> | null = null;
+  /** At most one chain read every 4 seconds per instance, shared by concurrent requests */
+  const scanPaymentsThrottled = async () => {
+    if (scanning) return scanning;
+    if (Date.now() - lastScan < 4000) return;
+    lastScan = Date.now();
+    scanning = scanPayments(ctx).catch((e) => app.log.error(e)).finally(() => (scanning = null));
+    return scanning;
+  };
   const admins = new Set(ctx.cfg.ADMIN_IDS.split(',').map((s) => Number(s.trim())).filter(Boolean));
   const devAuth = ctx.cfg.ALLOW_DEV_AUTH === 'true' && ctx.cfg.NODE_ENV !== 'production';
 
@@ -41,9 +54,12 @@ export function buildApi(ctx: Ctx) {
     return reply.status(500).send({ error: 'server_error' });
   });
 
-  /** Every /api route needs a valid Telegram initData (or dev id when enabled) */
+  /** Routes reached by Telegram, Vercel Cron and wallets, not by users of the Mini App */
+  const PUBLIC = ['/api/cron/', '/api/telegram', '/api/manifest', '/api/health'];
+
+  /** Every other /api route needs a valid Telegram initData (or dev id when enabled) */
   app.addHook('preHandler', async (req: FastifyRequest) => {
-    if (!req.url.startsWith('/api/')) return;
+    if (!req.url.startsWith('/api/') || PUBLIC.some((p) => req.url.startsWith(p))) return;
     const h = req.headers.authorization ?? '';
     if (devAuth && h.startsWith('dev ')) {
       const id = Number(h.slice(4));
@@ -59,6 +75,35 @@ export function buildApi(ctx: Ctx) {
   });
 
   app.get('/health', async () => ({ ok: true }));
+  app.get('/api/health', async () => ({ ok: true }));
+
+  /** TON Connect manifest, built for whatever domain the app is served from */
+  app.get('/api/manifest', async (req) => {
+    const host = (req.headers['x-forwarded-host'] as string) ?? req.headers.host;
+    const origin = `https://${host}`;
+    return { url: origin, name: ctx.cfg.COIN_SYMBOL + ' Mining', iconUrl: `${origin}/icon.png` };
+  });
+
+  /** Daily jobs. Vercel Cron calls this once a day with the CRON_SECRET. */
+  app.get('/api/cron/daily', async (req) => {
+    if (!ctx.cfg.CRON_SECRET || req.headers.authorization !== `Bearer ${ctx.cfg.CRON_SECRET}`)
+      throw new UserError('forbidden', 'bad cron secret', 403);
+    const out: Record<string, unknown> = {};
+    for (const [name, job] of [
+      ['payments', () => scanPayments(ctx)],
+      ['contests', async () => ({ open: Number((await rollContests(ctx)).id) })], // never expose the open contest's seed
+      ['daily', () => runDaily(ctx)],
+      ['withdrawals', () => processWithdrawals(ctx)],
+      ['mints', () => processMints(ctx)],
+    ] as const) {
+      try {
+        out[name] = await job();
+      } catch (e) {
+        out[name] = { error: String(e) };
+      }
+    }
+    return out;
+  });
 
   app.get('/api/me', async (req) => {
     const u = await one(ctx.db, 'SELECT id, username, first_name, language, is_banned FROM users WHERE id=$1', [req.userId]);
@@ -132,7 +177,12 @@ export function buildApi(ctx: Ctx) {
   app.post('/api/wheel/buy', async (req) => buySpin(ctx, req.userId));
   app.get('/api/payments/:memo', async (req) => {
     const { memo } = z.object({ memo: z.string() }).parse(req.params);
-    const i = await intentStatus(ctx, req.userId, memo);
+    let i = await intentStatus(ctx, req.userId, memo);
+    // Someone is waiting on this payment: look at the chain now instead of waiting for a job
+    if (i.status === 'pending' || i.status === 'expired') {
+      await scanPaymentsThrottled();
+      i = await intentStatus(ctx, req.userId, memo);
+    }
     return { ...i, spin: i.purpose === 'wheel' ? await spinResult(ctx, req.userId, memo) : undefined };
   });
   app.get('/api/contest', async (req) => contestInfo(ctx, req.userId));
@@ -156,6 +206,11 @@ export function buildApi(ctx: Ctx) {
     return { ok: true };
   });
   app.post('/api/admin/run-daily', async () => runDaily(ctx));
+  app.post('/api/admin/process', async () => ({
+    payments: await scanPayments(ctx),
+    withdrawals: await processWithdrawals(ctx),
+    mints: await processMints(ctx),
+  }));
 
   return app;
 }
