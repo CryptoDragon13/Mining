@@ -45,7 +45,14 @@ async function init(host: string): Promise<Ready> {
   const cfg = loadConfig();
   // The Mini App is served from this same deployment, so fall back to it when WEBAPP_URL is missing or not https
   if (!cfg.WEBAPP_URL.startsWith('https://') && host && !host.startsWith('localhost')) cfg.WEBAPP_URL = `https://${host}`;
+  // Wallet proofs are signed for the domain the Mini App runs on, which is this deployment unless set explicitly
+  if (!process.env.TON_PROOF_DOMAIN && host && !host.startsWith('localhost')) cfg.TON_PROOF_DOMAIN = host;
   const app = await createApp(cfg);
+  // Referral links need the bot's username; ask Telegram for it when it was not set
+  if (!process.env.BOT_USERNAME) {
+    const me = await app.bot.api.getMe().catch(() => null);
+    if (me?.username) cfg.BOT_USERNAME = me.username;
+  }
   const api = buildApi(app.ctx);
   await api.ready();
   const webhookError = await ensureWebhook(app, host);
