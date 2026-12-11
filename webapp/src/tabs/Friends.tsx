@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { fmt, telegram } from '../api';
 import { useT } from '../i18n';
-import { Card, ErrorBox, Loading, useApi } from '../shared';
+import { Card, ErrorBox, Icon, Loading, useApi } from '../shared';
 
 export default function Friends({ me }: { me: any }) {
   const { t } = useT();
@@ -24,8 +24,9 @@ export default function Friends({ me }: { me: any }) {
 
   return (
     <>
-      <h1>{t('inviteFriends')}</h1>
-      <Card>
+      <Card className="invite c-mint">
+        <span className="chip">{Icon.gift}</span>
+        <h2>{t('inviteFriends')}</h2>
         <p className="hint">{t('referralRule', { reward: fmt(d.reward), min: fmt(d.holdRequirement), days: d.holdDays })}</p>
         <div className="link-box">{d.link}</div>
         <div className="row">
@@ -39,7 +40,7 @@ export default function Friends({ me }: { me: any }) {
       </Card>
 
       <Card>
-        <h3>{t('milestones')}</h3>
+        <h3 className="c-gold"><span className="chip sm">{Icon.trophy}</span>{t('milestones')}</h3>
         <ul className="milestones">
           {d.milestones.map((m: any) => (
             <li key={m.need} className={m.reached ? 'reached' : ''}>
@@ -52,7 +53,7 @@ export default function Friends({ me }: { me: any }) {
       </Card>
 
       <Card>
-        <h3>{t('ranking')}</h3>
+        <h3 className="c-ton"><span className="chip sm">{Icon.up}</span>{t('ranking')}</h3>
         {lb.data?.me && (
           <div className="my-rank">
             <span>{t('yourPlace')}</span>
@@ -74,7 +75,7 @@ export default function Friends({ me }: { me: any }) {
 
       {d.friends.length > 0 && (
         <Card>
-          <h3>{t('friendsList')}</h3>
+          <h3 className="c-mint"><span className="chip sm">{Icon.friends}</span>{t('friendsList')}</h3>
           <ul className="friends">
             {d.friends.map((x: any, i: number) => (
               <li key={i}>

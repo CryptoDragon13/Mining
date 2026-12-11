@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TonConnectButton, useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { api, fmt } from '../api';
 import { useT, type Lang } from '../i18n';
-import { Card, haptic, toast, useApi } from '../shared';
+import { Card, Icon, haptic, toast, useApi } from '../shared';
 
 /** Ask the wallet for a ton_proof on connect, and send it to the server to link the wallet */
 function useWalletProof(onLinked: () => void) {
@@ -69,10 +69,16 @@ export default function Profile({ me, refresh }: { me: any; refresh: () => void 
 
   return (
     <>
-      <h1>{me.user.first_name ?? t('profile')}</h1>
+      <header className="me-head">
+        <span className="avatar">{(me.user.first_name || me.user.username || '?').slice(0, 1).toUpperCase()}</span>
+        <div>
+          <h1>{me.user.first_name ?? t('profile')}</h1>
+          {me.user.username && <small>@{me.user.username}</small>}
+        </div>
+      </header>
 
       <Card>
-        <h3>{t('wallet')}</h3>
+        <h3 className="c-ton"><span className="chip sm">{Icon.wallet}</span>{t('wallet')}</h3>
         <div className="wallet-row">
           <TonConnectButton />
           {me.wallet && <span className="tag ok">{t('verified')}</span>}
@@ -81,7 +87,7 @@ export default function Profile({ me, refresh }: { me: any; refresh: () => void 
       </Card>
 
       <Card>
-        <h3>{t('withdraw')}</h3>
+        <h3 className="c-gold"><span className="chip sm">{Icon.coins}</span>{t('withdraw')}</h3>
         <div className="big-number">{fmt(m.claimable)} <small>{me.coin}</small></div>
         <div className="input-row">
           <input inputMode="decimal" placeholder={t('amount')} value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -105,7 +111,7 @@ export default function Profile({ me, refresh }: { me: any; refresh: () => void 
       </Card>
 
       <Card>
-        <h3>{t('history')}</h3>
+        <h3 className="c-mint"><span className="chip sm">{Icon.clock}</span>{t('history')}</h3>
         <ul className="history">
           {history.data?.map((h, i) => (
             <li key={i}>
@@ -118,8 +124,8 @@ export default function Profile({ me, refresh }: { me: any; refresh: () => void 
       </Card>
 
       <Card>
-        <h3>{t('language')}</h3>
-        <div className="row">
+        <h3 className="c-violet"><span className="chip sm">{Icon.globe}</span>{t('language')}</h3>
+        <div className="row lang-row">
           {(['ar', 'en', 'ru'] as Lang[]).map((l) => (
             <button key={l} className={lang === l ? 'primary' : ''} onClick={() => setLang(l)}>
               {{ ar: 'العربية', en: 'English', ru: 'Русский' }[l]}

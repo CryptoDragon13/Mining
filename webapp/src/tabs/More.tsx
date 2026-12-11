@@ -16,11 +16,11 @@ export function MoreSheet({ open, onClose, onPick }: { open: boolean; onClose: (
           <button className="sheet-x" onClick={onClose} aria-label={t('close')}>✕</button>
         </header>
         <div className="sheet-grid">
-          <button className="sheet-tile" onClick={() => onPick('tasks')}>
+          <button className="sheet-tile c-ton" onClick={() => onPick('tasks')}>
             {Icon.tasks}
             <b>{t('tasks')}</b>
           </button>
-          <button className="sheet-tile" onClick={() => onPick('nft')}>
+          <button className="sheet-tile c-violet" onClick={() => onPick('nft')}>
             <i className="sheet-new">{t('new')}</i>
             {Icon.nft}
             <b>{t('nft')}</b>
@@ -81,12 +81,13 @@ function Tasks({ back, refresh }: { back: () => void; refresh: () => void }) {
       <Back onClick={back} title={t('tasks')} />
       <Card>
         {tasks.data.map((x) => (
-          <div className="task" key={x.id}>
-            <div>
+          <div className={`task ${x.id === 'channel' ? 'c-ton' : 'c-gold'}`} key={x.id}>
+            <span className="chip">{x.id === 'channel' ? Icon.send : Icon.calendar}</span>
+            <div className="task-text">
               <b>{x.id === 'channel' ? t('joinChannel') : t('dailyLogin')}</b>
               {x.id === 'daily_login' && x.streak > 0 && <small>{t('streak', { n: x.streak })}</small>}
+              <span className="reward">+{fmt(x.reward)}</span>
             </div>
-            <span className="reward">+{fmt(x.reward)}</span>
             {x.done ? (
               <span className="tag ok">{t('done')}</span>
             ) : x.id === 'channel' ? (
@@ -103,7 +104,7 @@ function Tasks({ back, refresh }: { back: () => void; refresh: () => void }) {
 
       {c && (
         <Card className="contest">
-          <h3>{t('contest')}</h3>
+          <h3 className="c-violet"><span className="chip sm">{Icon.trophy}</span>{t('contest')}</h3>
           <p>{t('contestRule', { n: c.requiredReferrals, pool: fmt(c.pool), winners: c.winners })}</p>
           <div className="bar big"><span style={{ width: `${Math.min(c.myReferrals / c.requiredReferrals, 1) * 100}%` }} /></div>
           <div className="row spread muted">

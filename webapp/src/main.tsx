@@ -19,9 +19,9 @@ createRoot(document.getElementById('root')!).render(
       borderRadius: 's',
       colorsSet: {
         [THEME.DARK]: {
-          connectButton: { background: '#f3a630', foreground: '#241703' },
-          accent: '#f3a630',
-          background: { primary: '#1b1d21', secondary: '#24272d', segment: '#24272d', tint: '#363a42', qr: '#dde1e5' },
+          connectButton: { background: '#4da3ff', foreground: '#04182e' },
+          accent: '#4da3ff',
+          background: { primary: '#151c30', secondary: '#1c2540', segment: '#1c2540', tint: '#263150', qr: '#eaf0fb' },
         },
       },
     }}
