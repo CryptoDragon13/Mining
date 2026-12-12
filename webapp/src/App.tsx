@@ -12,7 +12,7 @@ const loadMe = () => api<any>('/me');
 
 const TABS = ['home', 'friends', 'more', 'profile'] as const;
 // 'more' is not a page: it opens a sheet that leads to these pages
-type Page = 'home' | 'friends' | 'profile' | 'tasks' | 'nft';
+type Page = 'home' | 'friends' | 'profile' | 'tasks' | 'nft' | 'contest';
 
 export default function App() {
   const [me, setMe] = useState<any>(null);
@@ -59,12 +59,12 @@ export default function App() {
       <main className="screen">
         {tab === 'home' && <Home me={me} refresh={refresh} />}
         {tab === 'friends' && <Friends me={me} />}
-        {(tab === 'tasks' || tab === 'nft') && <MorePage view={tab} back={() => setSheet(true)} refresh={refresh} />}
+        {(tab === 'tasks' || tab === 'nft' || tab === 'contest') && <MorePage view={tab} back={() => setSheet(true)} refresh={refresh} />}
         {tab === 'profile' && <Profile me={me} refresh={refresh} />}
       </main>
       <nav className="tabbar">
         {TABS.map((k) => {
-          const active = k === 'more' ? sheet || tab === 'tasks' || tab === 'nft' : !sheet && tab === k;
+          const active = k === 'more' ? sheet || tab === 'tasks' || tab === 'nft' || tab === 'contest' : !sheet && tab === k;
           return (
           <button key={k} className={active ? 'active' : ''} onClick={() => (k === 'more' ? setSheet(true) : (setSheet(false), setTab(k)))}>
             {Icon[k]}
